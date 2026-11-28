@@ -1,0 +1,15 @@
+.venv/
+.local/
+.env
+.env.docker
+tmp/
+.vscode/
+__pycache__/
+*.pyc
+*.log
+*.egg-info/
+carga/resultados/
+backups/
+.postman/
+postman/collections/
+postman/globals/

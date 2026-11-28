@@ -1,0 +1,64 @@
+@startuml
+left to right direction
+actor Cliente
+actor Atendente
+actor Cozinha
+actor Gerente
+actor Administrador
+actor "Gateway de pagamento" as Gateway
+rectangle "Raízes do Nordeste" {
+  usecase "Consultar cardápio local" as Catalogo
+  usecase "Autenticar" as Login
+  usecase "Cadastrar cliente" as CadastroCliente
+  usecase "Realizar pedido" as Pedido
+  usecase "Reservar estoque" as Reserva
+  usecase "Consultar pedidos permitidos" as Consulta
+  usecase "Solicitar pagamento" as Pagamento
+  usecase "Cancelar pedido" as Cancelar
+  usecase "Solicitar estorno" as Estorno
+  usecase "Iniciar preparo / sinalizar pronto" as Preparo
+  usecase "Confirmar entrega" as Entrega
+  usecase "Movimentar estoque" as Estoque
+  usecase "Manter oferta da unidade" as Oferta
+  usecase "Consultar auditoria" as Auditoria
+  usecase "Cadastrar unidade e produto" as Cadastros
+}
+Cliente --> Catalogo
+Cliente --> Login
+Cliente --> CadastroCliente
+Atendente --> Login
+Cozinha --> Login
+Gerente --> Login
+Cliente --> Pedido
+Cliente --> Consulta
+Cliente --> Pagamento
+Cliente --> Cancelar
+Atendente --> Pedido
+Atendente --> Consulta
+Atendente --> Pagamento
+Atendente --> Cancelar
+Atendente --> Entrega
+Cozinha --> Consulta
+Cozinha --> Preparo
+Gerente --> Estoque
+Gerente --> Oferta
+Gerente --> Auditoria
+Gerente --> Cancelar
+Gerente --> Preparo
+Gerente --> Entrega
+Gerente --> Consulta
+Administrador --|> Gerente
+Administrador --> Cadastros
+Administrador --> Pedido
+Administrador --> Pagamento
+Administrador --> Estorno
+Pedido ..> Reserva : <<include>>
+Estorno ..> Cancelar : <<extend>>\n[pedido pago]
+note right of Estorno
+Após o preparo ou a entrega:
+somente administrador, com justificativa
+e sem devolver produtos ao estoque.
+end note
+Pagamento --> Gateway
+Estorno --> Gateway
+@enduml

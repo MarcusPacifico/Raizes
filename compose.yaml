@@ -1,0 +1,97 @@
+name: raizes-do-nordeste
+
+services:
+  db:
+    image: postgres:18.6
+    environment:
+      POSTGRES_USER: raizes
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Execute scripts/configurar_docker.ps1}
+      POSTGRES_DB: raizes
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U raizes -d raizes"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      target: aplicacao
+    environment:
+      DATABASE_URL: postgresql+psycopg://raizes:${POSTGRES_PASSWORD}@db:5432/raizes
+      JWT_SECRET: ${JWT_SECRET:?Execute scripts/configurar_docker.ps1}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Execute scripts/configurar_docker.ps1}
+      ENVIRONMENT: development
+      API_WORKERS: ${API_WORKERS:-4}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+    restart: unless-stopped
+
+  expiracao:
+    build:
+      context: .
+      target: aplicacao
+    command: ["python", "-m", "app.cli", "expire-loop"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://raizes:${POSTGRES_PASSWORD}@db:5432/raizes
+      JWT_SECRET: ${JWT_SECRET:?Execute scripts/configurar_docker.ps1}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backup:
+    build:
+      context: .
+      target: backup
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: raizes
+      PGUSER: raizes
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Execute scripts/configurar_docker.ps1}
+      PGCONNECT_TIMEOUT: 10
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_KEEP: ${BACKUP_KEEP:-7}
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  carga:
+    profiles: ["carga"]
+    build:
+      context: .
+      target: carga
+    environment:
+      DATABASE_URL: postgresql+psycopg://raizes:${POSTGRES_PASSWORD}@db:5432/raizes
+      JWT_SECRET: ${JWT_SECRET:?Execute scripts/configurar_docker.ps1}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Execute scripts/configurar_docker.ps1}
+      API_BASE_URL: http://api:8000
+      LOAD_PROFILE: ${LOAD_PROFILE:-pico}
+    ports:
+      - "127.0.0.1:${LOCUST_PORT:-8089}:8089"
+    volumes:
+      - ./carga/resultados:/app/carga/resultados
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+    name: ${POSTGRES_VOLUME:-raizes-do-nordeste-dados}
+    external: ${POSTGRES_VOLUME_EXTERNAL:-false}

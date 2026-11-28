@@ -1,0 +1,21 @@
+[project]
+name = "raizes-api"
+version = "0.1.0"
+description = "API acadêmica de pedidos por unidade"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi==0.162.2", "uvicorn[standard]==0.54.0",
+  "SQLAlchemy==2.0.57", "psycopg[binary]==3.3.8", "alembic==1.20.1",
+  "pydantic-settings==2.16.2", "pwdlib[argon2]==0.3.1",
+  "PyJWT==2.15.1", "email-validator==2.3.0",
+]
+
+[project.optional-dependencies]
+carga = ["httpx==0.28.1", "locust==2.47.0"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

@@ -1,0 +1,14 @@
+*
+!Dockerfile
+!pyproject.toml
+!alembic.ini
+!app/
+!app/**
+!migrations/
+!migrations/**
+!scripts/
+!scripts/*.py
+!carga/
+!carga/locustfile.py
+**/__pycache__/
+**/*.pyc

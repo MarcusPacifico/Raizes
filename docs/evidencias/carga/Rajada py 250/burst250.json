@@ -1,0 +1,13 @@
+{
+  "scenario": "250 criações disparadas por barreira, na mesma unidade/produto",
+  "requests": 250,
+  "http_codes": {
+    "201": 250
+  },
+  "p95_ms": 1844.71,
+  "max_ms": 1957.65,
+  "cleanup_http_codes": {
+    "200": 250
+  },
+  "note": "Rajada de criação; não representa 250 pagamentos. Latência inclui filas do gerador e servidor. Os pedidos criados foram cancelados na limpeza."
+}
