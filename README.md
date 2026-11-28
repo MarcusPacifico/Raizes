@@ -397,7 +397,7 @@ Ao terminar, o script solicita o cancelamento dos pedidos criados para liberar a
 
 O p95 indica que 95% das criações foram concluídas em até aproximadamente 1,85 segundo nessa execução. A rajada avalia a criação de pedidos. Pagamento, preparo, entrega e permissões são conferidos pelo roteiro manual do Postman.
 
-Guardei o print em [docs/evidencias/carga/rajada250.png](docs/evidencias/carga/rajada250.png) e o resumo da execução em [docs/evidencias/carga/burst250.json](docs/evidencias/carga/burst250.json).
+Guardei o print em [rajada250.png](docs/evidencias/carga/Rajada%20py%20250/rajada250.png) e o resumo da execução em [burst250.json](docs/evidencias/carga/Rajada%20py%20250/burst250.json).
 
 Para conferir os dados após a carga, uso consultas que procuram saldos inválidos, reservas divergentes e pagamentos duplicados. O comando abaixo lê o banco e grava o resultado em `carga/resultados/integrity.json`:
 
